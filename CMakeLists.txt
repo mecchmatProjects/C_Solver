@@ -51,6 +51,13 @@ if(UNIX AND NOT APPLE)
     target_link_libraries(miniai PUBLIC m)
 endif()
 
+if(UNIX)
+    target_link_libraries(lab04_b11_tests PRIVATE m)
+endif()
+target_sources(miniai PRIVATE src/differentiation_extra.c)
+add_executable(lab04_b11_tests tests/test_second_derivative.c)
+target_link_libraries(lab04_b11_tests PRIVATE miniai::miniai)
+
 target_include_directories(miniai
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -61,6 +68,7 @@ add_executable(miniai_cli src/main.c)
 target_link_libraries(miniai_cli PRIVATE miniai::miniai)
 
 if(BUILD_TESTING)
+    add_test(NAME lab04_b11_tests COMMAND lab04_b11_tests)
     add_executable(miniai_lab03_a1_tests tests/lab03_a1_tests.c)
     target_link_libraries(miniai_lab03_a1_tests PRIVATE miniai::miniai)
     add_test(NAME miniai_lab03_a1_tests COMMAND miniai_lab03_a1_tests)

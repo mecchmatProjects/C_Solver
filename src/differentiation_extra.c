@@ -2,21 +2,47 @@
 
 #include <math.h>
 
-double miniai_derivative_richardson(miniai_scalar_function f, double x, double h) {
-    if (!miniai_is_valid_step(h)) {
-        return NAN;
-    }
-    double half_h = h * 0.5;
-    if (!miniai_is_valid_step(half_h)) {
+static int miniai_is_valid_step_local(double h) {
+    return isfinite(h) && (h > 0.0);
+}
+
+double miniai_second_derivative_central(miniai_scalar_function f, double x, double h) {
+    if (f == NULL || !isfinite(x) || !miniai_is_valid_step_local(h)) {
         return NAN;
     }
 
-    double dc_h = miniai_derivative_central(f, x, h);
-    double dc_h2 = miniai_derivative_central(f, x, half_h);
-    if (!isfinite(dc_h) || !isfinite(dc_h2)) {
+    const double x_plus = x + h;
+    const double x_minus = x - h;
+    if (!isfinite(x_plus) || !isfinite(x_minus)) {
         return NAN;
     }
 
-    double res = (4.0 * dc_h2 - dc_h) / 3.0;
-    return isfinite(res) ? res : NAN;
+    const double h_sq = h * h;
+    if (!isfinite(h_sq) || h_sq == 0.0) {
+        return NAN;
+    }
+
+    const double fx_plus = f(x_plus);
+    const double fx = f(x);
+    const double fx_minus = f(x_minus);
+    if (!isfinite(fx_plus) || !isfinite(fx) || !isfinite(fx_minus)) {
+        return NAN;
+    }
+
+    const double two_fx = 2.0 * fx;
+    if (!isfinite(two_fx)) {
+        return NAN;
+    }
+
+    const double numerator = (fx_plus - two_fx) + fx_minus;
+    if (!isfinite(numerator)) {
+        return NAN;
+    }
+
+    const double result = numerator / h_sq;
+    if (!isfinite(result)) {
+        return NAN;
+    }
+
+    return result;
 }

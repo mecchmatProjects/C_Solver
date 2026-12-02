@@ -110,7 +110,7 @@ static void test_step_sweep_and_cancellation(void) {
         }
     }
 
-    /* Підтверджуємо, що надто малий крок (1e-8) погіршує результат через cancellation */
+    /* Підтвердження, що надто малий крок (1e-8) погіршує результат через cancellation */
     assert(err_at_1e_8 > err_at_1e_4);
 }
 
